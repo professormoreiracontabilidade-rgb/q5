@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Treinamento Pesado - Correção Monetária Integral</title>
+<style>
+  :root{
+    --roxo:#4b176f;
+    --roxo2:#351052;
+    --roxo3:#6a2b92;
+    --amarelo:#ffd84d;
+    --branco:#ffffff;
+    --cinza:#f4f1f8;
+    --verde:#18a558;
+    --vermelho:#d93636;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(160deg,var(--roxo2),var(--roxo));
+    color:#1d1d1d;
+  }
+  .app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--cinza);position:relative;overflow:hidden}
+  .topo{
+    background:linear-gradient(135deg,var(--roxo2),var(--roxo3));
+    color:white;
+    padding:18px 16px;
+    text-align:center;
+    border-bottom:5px solid var(--amarelo);
+  }
+  .topo h1{margin:0;font-size:20px;letter-spacing:.5px;text-transform:uppercase}
+  .topo p{margin:6px 0 0;font-size:13px;font-weight:bold;color:var(--amarelo)}
+  .tela{display:none;padding:18px 14px 96px;animation:fade .25s ease-in-out}
+  .tela.ativa{display:block}
+  @keyframes fade{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{
+    background:white;
+    border-radius:18px;
+    padding:18px;
+    box-shadow:0 8px 22px rgba(43,16,66,.18);
+    margin-bottom:16px;
+    border:2px solid rgba(106,43,146,.18);
+  }
+  .badge{
+    display:inline-block;
+    background:var(--amarelo);
+    color:#2b1735;
+    padding:7px 11px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:900;
+    margin-bottom:10px;
+  }
+  h2{margin:4px 0 12px;color:var(--roxo2);font-size:22px;line-height:1.15}
+  h3{color:var(--roxo);margin:16px 0 8px;font-size:18px}
+  p,li{font-size:17px;line-height:1.45}
+  .questao{
+    font-size:17px;
+    line-height:1.48;
+    white-space:pre-line;
+  }
+  .alternativas div{
+    background:#f8f4fb;
+    border:2px solid #e4d5ef;
+    border-radius:13px;
+    padding:12px;
+    margin:9px 0;
+    font-size:16px;
+  }
+  .formula{
+    background:#fff7d1;
+    border-left:6px solid var(--amarelo);
+    padding:14px;
+    border-radius:12px;
+    font-size:18px;
+    font-weight:800;
+    text-align:center;
+  }
+  .ok{color:var(--verde);font-weight:900}.no{color:var(--vermelho);font-weight:900}
+  table{width:100%;border-collapse:collapse;margin:12px 0;background:white;font-size:15px}
+  th{background:var(--roxo);color:white} td,th{border:1px solid #ddd;padding:9px;text-align:center}
+  .gabarito{
+    background:linear-gradient(135deg,#fff2a6,#ffd84d);
+    border:3px solid #e8bb00;
+    color:#261300;
+    text-align:center;
+    font-size:22px;
+    font-weight:900;
+    border-radius:18px;
+    padding:18px;
+  }
+  input{
+    width:100%;padding:14px;border-radius:12px;border:2px solid #d7c5e4;font-size:17px;margin:7px 0 12px;background:white;
+  }
+  label{font-weight:800;color:var(--roxo2);font-size:14px}
+  button{
+    border:none;border-radius:13px;padding:14px 16px;font-size:16px;font-weight:900;cursor:pointer;
+    background:var(--roxo);color:white;box-shadow:0 6px 14px rgba(53,16,82,.25);
+  }
+  button.amarelo{background:var(--amarelo);color:#2b1735}
+  button.sec{background:#fff;color:var(--roxo);border:2px solid var(--roxo);box-shadow:none}
+  .nav{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;
+    background:white;border-top:4px solid var(--amarelo);padding:10px;display:none;gap:8px;justify-content:space-between;z-index:10;
+  }
+  .nav.ativa{display:flex}.nav button{flex:1;padding:12px 8px;font-size:14px}
+  .bloqueio{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(160deg,var(--roxo2),var(--roxo))}
+  .bloqueio .card{width:100%;max-width:520px;text-align:center;border:3px solid var(--amarelo)}
+  .logo{font-size:34px;margin-bottom:8px}.erro{display:none;color:#b00020;font-weight:900;margin-top:8px}
+  .mini{font-size:13px;color:#5a4a64}.destaque{background:#f2e5fa;border-radius:12px;padding:12px;border-left:6px solid var(--roxo3)}
+</style>
+</head>
+<body>
+<div id="bloqueio" class="bloqueio">
+  <div class="card">
+    <div class="logo">📚🔥</div>
+    <span class="badge">CURSO DE CONTABILIDADE</span>
+    <h2>TREINAMENTO PESADO</h2>
+    <p><strong>Professor Moreira</strong></p>
+    <p class="mini">Um pequeno progresso a cada dia resulta em grandes conquistas.</p>
+    <label>Nome do aluno</label>
+    <input id="nome" placeholder="Digite seu nome" />
+    <label>WhatsApp do aluno</label>
+    <input id="whats" placeholder="Digite seu WhatsApp" inputmode="tel" />
+    <button class="amarelo" onclick="liberar()">Enviar WhatsApp e Liberar Material</button>
+    <div id="erro" class="erro">Preencha nome e WhatsApp para liberar.</div>
+  </div>
+</div>
+
+<div id="app" class="app" style="display:none">
+  <div class="topo">
+    <h1>Professor Moreira</h1>
+    <p>TREINAMENTO PESADO • Correção Monetária Integral</p>
+  </div>
+
+  <section class="tela ativa">
+    <div class="card">
+      <span class="badge">TELA 1/4</span>
+      <h2>Questão</h2>
+      <div class="questao">Uma entidade decidiu atualizar as demonstrações contábeis encerradas em 31/12/2025 pelo método da correção monetária integral, para fins gerenciais.
+
+Para tanto, analisou a incidência da correção monetária sobre as seguintes contas do ativo constantes do Balanço Patrimonial:
+
+I. Caixa;
+II. Estoque;
+III. Terrenos.
+
+Considerando as regras aplicáveis à correção monetária integral, a atualização monetária deve ser aplicada ao(s) ativo(s)</div>
+      <div class="alternativas">
+        <div>(A) I, apenas.</div>
+        <div>(B) I e II, apenas.</div>
+        <div>(C) I e III, apenas.</div>
+        <div>(D) II e III, apenas.</div>
+        <div>(E) I, II e III.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela">
+    <div class="card">
+      <span class="badge">TELA 2/4</span>
+      <h2>Ideia central</h2>
+      <p>A correção monetária integral separa as contas em dois grupos:</p>
+      <div class="formula">Itens monetários: não corrigem<br>Itens não monetários: corrigem</div>
+      <div class="destaque">
+        <p><strong>Macete:</strong> dinheiro e direitos/obrigações em dinheiro já estão em moeda da data do balanço. Bens físicos precisam ser atualizados.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela">
+    <div class="card">
+      <span class="badge">TELA 3/4</span>
+      <h2>Análise dos itens</h2>
+      <table>
+        <tr><th>Conta</th><th>Tipo</th><th>Corrige?</th></tr>
+        <tr><td>Caixa</td><td>Monetário</td><td class="no">Não</td></tr>
+        <tr><td>Estoque</td><td>Não monetário</td><td class="ok">Sim</td></tr>
+        <tr><td>Terrenos</td><td>Não monetário</td><td class="ok">Sim</td></tr>
+      </table>
+      <p>Logo, a atualização monetária deve ser aplicada apenas ao <strong>Estoque</strong> e aos <strong>Terrenos</strong>.</p>
+    </div>
+  </section>
+
+  <section class="tela">
+    <div class="card">
+      <span class="badge">TELA 4/4</span>
+      <h2>Gabarito comentado</h2>
+      <p><span class="no">I. Caixa</span> não sofre correção, pois é item monetário.</p>
+      <p><span class="ok">II. Estoque</span> sofre correção, pois é item não monetário.</p>
+      <p><span class="ok">III. Terrenos</span> sofrem correção, pois são itens não monetários.</p>
+      <div class="gabarito">✅ Gabarito: D<br>II e III, apenas.</div>
+    </div>
+  </section>
+
+  <div class="nav ativa">
+    <button class="sec" onclick="voltar()">◀ Voltar</button>
+    <button onclick="avancar()">Avançar ▶</button>
+    <button class="amarelo" onclick="reiniciar()">Reiniciar</button>
+  </div>
+</div>
+
+<script>
+let telaAtual = 0;
+const telas = document.querySelectorAll('.tela');
+function mostrarTela(i){
+  telas.forEach(t=>t.classList.remove('ativa'));
+  telaAtual = Math.max(0, Math.min(i, telas.length-1));
+  telas[telaAtual].classList.add('ativa');
+  localStorage.setItem('tp_cmi_tela', telaAtual);
+  window.scrollTo(0,0);
+}
+function avancar(){ mostrarTela(telaAtual+1); }
+function voltar(){ mostrarTela(telaAtual-1); }
+function reiniciar(){ mostrarTela(0); }
+function liberar(){
+  const nome = document.getElementById('nome').value.trim();
+  const whats = document.getElementById('whats').value.trim();
+  if(!nome || !whats){ document.getElementById('erro').style.display='block'; return; }
+  const texto = "Professor Moreira, estou acessando o material Treinamento Pesado.\n\nAluno: " + nome + "\nWhatsApp: " + whats + "\nAssunto: Correção Monetária Integral";
+  window.open("https://wa.me/5561985323574?text=" + encodeURIComponent(texto), "_blank");
+  localStorage.setItem('tp_cmi_liberado','sim');
+  document.getElementById('bloqueio').style.display='none';
+  document.getElementById('app').style.display='block';
+  const salva = parseInt(localStorage.getItem('tp_cmi_tela') || '0', 10);
+  mostrarTela(salva);
+}
+window.onload = function(){
+  if(localStorage.getItem('tp_cmi_liberado') === 'sim'){
+    document.getElementById('bloqueio').style.display='none';
+    document.getElementById('app').style.display='block';
+    const salva = parseInt(localStorage.getItem('tp_cmi_tela') || '0', 10);
+    mostrarTela(salva);
+  }
+}
+</script>
+</body>
+</html>
